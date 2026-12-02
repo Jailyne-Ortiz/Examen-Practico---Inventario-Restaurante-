@@ -1,0 +1,83 @@
+@startuml
+title Modelo de clases — Inventario del Restaurante
+
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 75
+skinparam ranksep 105
+skinparam roundcorner 8
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam classFontColor #1F2937
+skinparam classAttributeFontColor #374151
+skinparam classBorderColor #52677A
+skinparam classArrowColor #52677A
+skinparam classBackgroundColor #F8FAFC
+skinparam classBackgroundColor<<JPA>> #EAF2F8
+skinparam classBorderColor<<JPA>> #3F607A
+skinparam stereotypeFontColor #31556F
+skinparam classAttributeIconSize 0
+
+class Categoria <<JPA>> {
+  - id : Long
+  - nombre : String
+  --
+  + getId() : Long
+  + getNombre() : String
+  + toString() : String
+}
+
+class Producto <<JPA>> {
+  - id : Long
+  - nombre : String
+  - precio : BigDecimal
+  - stock : int
+  - stockMinimo : int
+  - unidad : String
+  - actualizado : LocalDateTime
+  - actualizadoPor : String
+  --
+  + actualizar(nombre: String, stock: int,\n  stockMinimo: int, precio: BigDecimal,\n  categoria: Categoria, responsable: String) : void
+  + guardarDetalle(descripcion: String) : void
+  + getDetalle() : DetalleProducto
+}
+
+class DetalleProducto <<JPA>> {
+  - id : Long
+  - descripcion : String
+  --
+  + getDescripcion() : String
+  + setDescripcion(descripcion: String) : void
+}
+
+class MovimientoInventario <<JPA>> {
+  - id : Long
+  - tipo : String
+  - cantidad : int
+  - fecha : LocalDateTime
+  - nombreProducto : String
+  --
+  + getFecha() : LocalDateTime
+  + getTipo() : String
+  + getUsuario() : Usuario
+}
+
+class Usuario <<JPA>> {
+  - id : Long
+  - nombre : String
+  - correo : String
+  - rol : String
+  --
+  + actualizar(nombre: String, correo: String,\n  rol: String) : void
+  + getNombre() : String
+  + toString() : String
+}
+
+Categoria "1" -right- "0..*" Producto : clasifica
+Producto "1" -down- "0..1" DetalleProducto : detalle
+Producto "0..1" -right- "0..*" MovimientoInventario : historial
+Usuario "1" -up- "0..*" MovimientoInventario : registra
+
+@enduml
